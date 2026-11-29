@@ -112,7 +112,7 @@ function menuItems(){const nb=ORDER.length,nt=SECS.length;
    ...(sess()&&sess().mode!=="exam"?[{k:"studynew",t:"📚 New study session",s:"Start "+topicName()+" from question 1 (replaces the current session)"}]:[]),
    {k:"quick",t:"▶ Quick run",s:"10 questions — new and missed ones first"},
    {k:"surv",t:"♥ Survival",s:"Keep going until you lose 3 hearts"},
-   {k:"fix",t:"✖ Fix my mistakes",s:"Only questions you got wrong ("+mistakes().filter(playable).length+")"},
+   {k:"fix",t:"✖ Fix my mistakes",s:fixLabel()},
    {k:"topic",t:"Topic",v:G.topic<0?"All specialties":(SECS[G.topic][1]||SECS[G.topic][0]),lr:1},
    {k:"bank",t:"Bank",v:B.name,lr:1},
    {k:"exit",t:"✕ Exit game mode"}]}
@@ -130,14 +130,21 @@ function studyLabel(){const s=sess();if(s&&s.mode==="exam")return "You have an u
   if(s)return "“"+esc(s.title||"Session")+"” — question "+(s.idx+1)+" / "+s.ids.length+". Same session as the regular screen";
   return "Every question in "+topicName()+", in order. Same session as the regular screen"}
 function stepTo(n,dir){const ids=G.run.ids;while(n>=0&&n<ids.length&&!playS(ids[n]))n+=dir;return n}
-function startStudy(fresh){let s=sess();if(s&&s.mode==="exam"){toastG("Finish your exam on the regular screen first");return}
+const isFixS=s=>s&&/^Mistakes/.test(s.title||"");
+function fixLabel(){const s=sess();if(isFixS(s)&&s.mode!=="exam")return "“"+esc(s.title)+"” — question "+(s.idx+1)+" / "+s.ids.length+". Same session as the regular Mistakes practice";
+  const n=mistakes().filter(i=>G.topic<0||Q[i].s===G.topic).length;return n+" question"+(n===1?"":"s")+" you got wrong"+(G.topic<0?"":" in "+topicName())+". Same session as the regular Mistakes practice"}
+function startFix(){let s=sess();if(s&&s.mode==="exam"){toastG("Finish your exam on the regular screen first");return}
+  if(!isFixS(s)){const ids=mistakes().filter(i=>G.topic<0||Q[i].s===G.topic);if(!ids.length){toastG("No mistakes here — nice!");return}
+    S={mode:"practice",title:"Mistakes"+(G.topic<0?"":" · "+SECS[G.topic][1]),ids,idx:0,picks:{},perms:{},flags:{},rev:{},elapsed:0,done:false,sid:Date.now()};saveS()}
+  return startStudy(false,true)}
+function startStudy(fresh,keep){let s=sess();if(keep)fresh=false;if(s&&s.mode==="exam"){toastG("Finish your exam on the regular screen first");return}
   if(fresh||!s){const ids=[];for(let i=0;i<Q.length;i++)if(G.topic<0||Q[i].s===G.topic)ids.push(i);if(!ids.length){toastG("No questions in this topic");return}
     const perms={};if(P.set&&P.set.shuffle)ids.forEach(i=>{if(Q[i].o.length>1)perms[i]=shuffle(Q[i].o.map((_,k)=>k))});
     S={mode:"practice",title:G.topic<0?"All questions":SECS[G.topic][0],ids,idx:0,picks:{},perms,flags:{},rev:{},elapsed:0,done:false,sid:Date.now()};saveS()}
   G.mode="study";G.run={mode:"study",ids:S.ids,idx:S.idx,score:0,streak:0,best:0,ok:0,n:0,hearts:3,ans:null,perm:null,t0:0,xp:0};
   let n=stepTo(S.idx,1);if(n>=S.ids.length)n=stepTo(S.idx,-1);if(n<0){toastG("No questions here can be played in Game mode");return}
   G.run.idx=S.idx=n;saveS();G.scr="q";drawQ()}
-function startRun(mode){if(mode==="study"||mode==="studynew")return startStudy(mode==="studynew");G.mode=mode;const ids=pool();if(!ids.length){toastG(mode==="fix"?"No mistakes here — nice!":"No playable questions in this topic");return}
+function startRun(mode){if(mode==="study"||mode==="studynew")return startStudy(mode==="studynew");if(mode==="fix")return startFix();G.mode=mode;const ids=pool();if(!ids.length){toastG(mode==="fix"?"No mistakes here — nice!":"No playable questions in this topic");return}
   G.run={mode,ids:mode==="quick"?ids.slice(0,10):ids,idx:0,score:0,streak:0,best:0,ok:0,n:0,hearts:3,ans:null,perm:null,t0:0,hid:Date.now(),xp:0};
   P.hist.push({id:G.run.hid,ti:"🎮 Game · "+(mode==="quick"?"Quick run":mode==="surv"?"Survival":"Fix mistakes"),m:"p",t1:Date.now(),r:{}});if(P.hist.length>300)P.hist.shift();
   G.scr="q";drawQ()}
@@ -156,7 +163,7 @@ function drawQ(){const r=G.run,qi=r.ids[r.idx],q=Q[qi];if(r.mode==="study"&&!r.p
    hint(done?(r.mode==="study"?'<span>'+HD("◀ ▶")+' previous / next</span>':'')+'<span>'+HB("A")+' next</span><span>'+HB("Y")+' '+(P.bm[q.i]?'bookmarked ✓':'bookmark')+'</span><span>'+HD("☰")+' pause</span>':'<span>'+HD("✚")+' choose</span><span>'+HB("A")+' answer</span>'+(r.mode==="study"?'<span>'+HD("◀ ▶")+' previous / next</span>':'')+'<span>'+HD("☰")+' pause</span>')+'</div>';
   if(done){const f=root().querySelector(".gfb");f&&f.scrollIntoView({block:"nearest",behavior:"smooth"})}else root().scrollTop=0}
 function answer(k){const r=G.run;if(r.ans!=null||k>=r.perm.length)return;const qi=r.ids[r.idx],q=Q[qi],oi=r.perm[k],ok=q.a.includes(oi);
-  r.ans=oi;r.n++;if(r.mode==="study"){S.picks[qi]=oi;record(qi,oi);save();saveS()}else{record(qi,oi);const h=P.hist.find(x=>x.id===r.hid);if(h){h.r[q.i]=ok?1:0;h.t1=Date.now()}save()}
+  r.ans=oi;r.n++;if(r.mode==="study"){S.picks[qi]=oi;record(qi,oi);save();saveS()}else{const s0=S;S=null;try{record(qi,oi)}finally{S=s0}const h=P.hist.find(x=>x.id===r.hid);if(h){h.r[q.i]=ok?1:0;h.t1=Date.now()}save()}
   if(ok){r.ok++;r.streak++;r.best=Math.max(r.best,r.streak);const mult=Math.min(4,1+Math.floor((r.streak-1)/3)),sec=(Date.now()-r.t0)/1000,bonus=Math.max(0,Math.round(50*(1-sec/40))),pts=(100+bonus)*mult;r.score+=pts;
     pop("+"+pts,"#9ad4ec");if(r.streak%3===0){sfx.combo();rumble(160,.5)}else{sfx.ok();rumble(60,.25)}}
   else{r.streak=0;if(r.mode==="surv")r.hearts--;pop(r.mode==="surv"?"💔":"✖","#f5a3b3");sfx.bad();rumble(260,.9)}
