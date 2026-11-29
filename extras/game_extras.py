@@ -141,9 +141,11 @@ function startRun(mode){if(mode==="study"||mode==="studynew")return startStudy(m
   G.run={mode,ids:mode==="quick"?ids.slice(0,10):ids,idx:0,score:0,streak:0,best:0,ok:0,n:0,hearts:3,ans:null,perm:null,t0:0,hid:Date.now(),xp:0};
   P.hist.push({id:G.run.hid,ti:"🎮 Game · "+(mode==="quick"?"Quick run":mode==="surv"?"Survival":"Fix mistakes"),m:"p",t1:Date.now(),r:{}});if(P.hist.length>300)P.hist.shift();
   G.scr="q";drawQ()}
+function tally(r){let ok=0,bad=0;if(r.mode==="study"){for(const k in S.picks){const i=+k;if(Q[i]&&Q[i].k==="mcq"){if(okOf(i,S.picks[k]))ok++;else bad++}}}else{ok=r.ok;bad=r.n-r.ok}
+  return '<span style="color:#86e0b0">✔ '+ok+'</span><span style="color:#f5a3b3">✖ '+bad+'</span>'}
 function drawQ(){const r=G.run,qi=r.ids[r.idx],q=Q[qi];if(r.mode==="study"&&!r.perm){r.perm=permOf(qi);const pk=S.picks[qi];r.ans=pk===undefined?null:pk;r.t0=Date.now();G.sel=0;r.fresh=true}if(r.ans==null&&!r.perm){r.perm=shuffle(q.o.map((_,k)=>k));r.t0=Date.now();G.sel=0;r.fresh=true}
   const tot=(r.mode==="quick"||r.mode==="study")?r.ids.length:null,mult=Math.min(4,1+Math.floor(r.streak/3));
-  const hud='<div class="ghud"><span>'+(r.mode==="surv"?"❤️".repeat(r.hearts)+"🖤".repeat(3-r.hearts):"Q "+(r.idx+1)+(tot?" / "+tot:""))+'</span><span class="sp"></span>'+(r.streak>=3?'<span class="combo">x'+mult+' COMBO</span>':'')+'<span>🔥 '+r.streak+'</span><span>⭐ '+r.score.toLocaleString()+'</span></div>';
+  const hud='<div class="ghud"><span>'+(r.mode==="surv"?"❤️".repeat(r.hearts)+"🖤".repeat(3-r.hearts):"Q "+(r.idx+1)+(tot?" / "+tot:""))+'</span><span class="sp"></span>'+tally(r)+(r.streak>=3?'<span class="combo">x'+mult+' COMBO</span>':'')+'<span>🔥 '+r.streak+'</span><span>⭐ '+r.score.toLocaleString()+'</span></div>';
   const bar='<div class="gbar"><i style="width:'+(tot?Math.round(100*(r.idx+(r.ans!=null?1:0))/tot):Math.min(100,r.n*5))+'%"></i></div>';
   const done=r.ans!=null;
   const ops=r.perm.map((oi,k)=>{let c="gop";if(done){if(q.a.includes(oi))c+=" ok";else if(oi===r.ans)c+=" bad";else c+=" dim"}else if(k===G.sel)c+=" sel";
