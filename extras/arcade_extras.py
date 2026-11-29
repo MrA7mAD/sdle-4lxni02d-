@@ -147,7 +147,50 @@ function buildRust(ctx,out,t0){const K=tkKit(ctx,out),N=K.N,BEAT=60/80,BAR=BEAT*
   for(const it of TREM){let bar,bt,n,d;if(it.length===3){bar=it[0];bt=0;n=it[1];d=it[2]}else[bar,bt,n,d]=it;
     for(const rep of[0,8])if(bar+rep>=4)trem(N(n),t0+(bar+rep)*BAR+bt*BEAT,d*BEAT*.95,.04)}
   return 16*BAR}
-const TRACKS=[{n:"Fog",f:buildTune,g:1.3},{n:"Letter",f:buildLetter,g:1.8},{n:"Ash",f:buildAsh,g:4},{n:"Rust",f:buildRust,g:1.05}];
+// More original Game-mode tracks (use tkKit from tracks.js).
+// 5) "Static" — industrial dark ambient: low pulse, metallic hits, noise sweeps. ~48 s.
+function buildStatic(ctx,out,t0){const K=tkKit(ctx,out),N=K.N,L=48,ec=K.echo(.66,.45);
+  K.osc("sawtooth",N("C1"),t0,L-4,.06,{a:4,hold:L-12,r:6,lp:180,rev:.5});K.osc("sine",N("C2")*1.01,t0,L-4,.05,{a:4,hold:L-12,r:6});
+  for(let i=0;i<L/1.5;i++){const t=t0+i*1.5;K.osc("sine",N("C2"),t,.5,.12,{a:.02,r:.5})}
+  const hit=(t,f,v)=>{[1,1.47,2.09,2.76,3.9].forEach((m,j)=>K.osc("triangle",f*m,t,1.4/(j+1),v/(j+1),{rev:1.3,to:ec}));K.noise(t,.15,v*2,"highpass",3000,1)};
+  [[2,"G3"],[7.5,"C#4"],[13,"G3"],[17,"F#3"],[24,"G3"],[29.5,"D4"],[35,"G3"],[41,"C#4"]].forEach(([at,n])=>hit(t0+at,N(n),.05));
+  for(let i=0;i<6;i++){const t=t0+i*8+1,s=ctx.createBufferSource(),fl=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=tkKit.nb;s.loop=true;fl.type="bandpass";fl.Q.value=4;
+    fl.frequency.setValueAtTime(300,t);fl.frequency.exponentialRampToValueAtTime(2400,t+3.5);fl.frequency.exponentialRampToValueAtTime(300,t+7);K.env(g,t,3,.05,.5,3.5);s.connect(fl);fl.connect(g);g.connect(K.dry);K.send(g,1);s.start(t);s.stop(t+7.2)}
+  return L}
+// 6) "Lake" — gentle guitar waltz (3/4), E minor, 84 bpm, string pad and a soft whistle-like melody. ~51 s.
+function buildLake(ctx,out,t0){const K=tkKit(ctx,out),N=K.N,BEAT=60/84,BAR=BEAT*3,ec=K.echo(BEAT,.28);
+  const CH=[["E2",["E3","B3","G4"]],["C3",["C3","G3","E4"]],["G2",["G3","D4","B4"]],["D3",["D3","A3","F#4"]],["A2",["A3","E4","C5"]],["E2",["E3","B3","G4"]],["C3",["C3","G3","E4"]],["B2",["B2","F#3","D#4"]]];
+  const pl=(f,t,v)=>{K.osc("triangle",f,t,1.8,v,{a:.004,r:1.8,lp:2800,rev:.4,to:ec});K.osc("sawtooth",f,t,.5,v*.15,{a:.003,r:.5,lp:1800})};
+  const MEL=[[2,0,"B4",3],[3,0,"A4",2],[3,2,"F#4",1],[4,0,"E4",3],[5,0,"G4",2],[5,2,"B4",1],[6,0,"C5",2],[6,2,"B4",1],[7,0,"A4",3]];
+  for(let r=0;r<2;r++)for(let bar=0;bar<8;bar++){const tb=t0+(r*8+bar)*BAR,[root,ch]=CH[bar];
+    K.osc("sine",N(root),tb,BAR,.22,{a:.02,hold:BAR*.4,r:BAR*.6});
+    [[0,0],[1,1],[1.5,2],[2,1],[2.5,2]].forEach(([b,i])=>pl(N(ch[i]),tb+b*BEAT,.07));
+    ch.forEach(n=>K.osc("sawtooth",N(n),tb,BAR,.012,{a:BAR*.5,r:BAR*.5,lp:900,det:5,rev:.9}))}
+  for(const[bar,b,n,d]of MEL)K.osc("sine",N(n)*2,t0+(8+bar)*BAR+b*BEAT,d*BEAT,.035,{a:.12,hold:d*BEAT*.5,r:d*BEAT*.5,vib:5.5,rev:1,to:ec});
+  return 16*BAR}
+// 7) "Promise" — slow piano with a cello-like line, F# minor, 58 bpm. ~66 s.
+function buildPromise(ctx,out,t0){const K=tkKit(ctx,out),N=K.N,BEAT=60/58,BAR=BEAT*4;
+  const pno=(f,t,v)=>{K.osc("sine",f,t,3.2,v,{a:.004,r:3.2,rev:.6});K.osc("sine",f*2,t,1.2,v*.3,{a:.004,r:1.2});K.osc("triangle",f*3,t,.25,v*.1,{a:.003,r:.25})};
+  const CH=[["F#2",["F#3","A3","C#4","E4"]],["D2",["D3","F#3","A3","C#4"]],["A1",["A2","C#3","E3","G#3"]],["E2",["E3","G#3","B3","D4"]],["B1",["B2","D3","F#3","A3"]],["F#2",["F#3","A3","C#4","E4"]],["D2",["D3","F#3","A3","E4"]],["C#2",["C#3","E#3","G#3","B3"]]];
+  const MEL=[[0,0,"C#5",2],[0,2,"B4",1],[0,3,"A4",1],[1,0,"F#4",3],[1,3,"A4",1],[2,0,"E5",2],[2,2,"C#5",2],[3,0,"B4",4],[4,0,"D5",2],[4,2,"C#5",1],[4,3,"B4",1],[5,0,"A4",3],[5,3,"C#5",1],[6,0,"B4",2],[6,2,"A4",2],[7,0,"G#4",4]];
+  for(let bar=0;bar<16;bar++){const tb=t0+bar*BAR,[root,ch]=CH[bar%8];pno(N(root),tb,.12);
+    [0,1,2,3,2,1,2,3].forEach((i,e)=>pno(N(ch[i]),tb+e*BEAT/2,.045));
+    if(bar>=8)K.osc("sawtooth",N(root)*2,tb,BAR,.03,{a:1,hold:BAR*.4,r:BAR*.5,lp:700,vib:4.5,rev:.8})}
+  for(const r of[0,8])for(const[bar,b,n,d]of MEL)pno(N(n),t0+(bar+r)*BAR+b*BEAT,r?.075:.06);
+  return 16*BAR}
+// 8) "Rain" — rainy trip-hop with Rhodes chords, vinyl crackle and rain, D minor 9, 74 bpm. ~52 s.
+function buildRain(ctx,out,t0){const K=tkKit(ctx,out),N=K.N,BEAT=60/74,BAR=BEAT*4,L=16*BAR,ec=K.echo(BEAT*.75,.3);
+  {const s=ctx.createBufferSource(),fl=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=tkKit.nb;s.loop=true;fl.type="lowpass";fl.frequency.value=5000;K.env(g,t0,2,.045,L-4,2);s.connect(fl);fl.connect(g);g.connect(K.dry);s.start(t0);s.stop(t0+L)}
+  for(let i=0;i<L*6;i++)K.noise(t0+Math.random()*L,.01,.03+Math.random()*.04,"highpass",2500);
+  const rh=(f,t,d,v)=>{K.osc("sine",f,t,d,v,{a:.01,hold:d*.3,r:d*.7,rev:.5,to:ec});K.osc("sine",f*2.001,t,.6,v*.2,{a:.01,r:.6})};
+  const CH=[["D2",["F3","A3","C4","E4"]],["Bb1",["D3","F3","A3","C4"]],["G1",["Bb2","D3","F3","A3"]],["A1",["G3","C#4","E4","Bb3"]]];
+  for(let bar=0;bar<16;bar++){const tb=t0+bar*BAR,[root,ch]=CH[bar%4];
+    K.osc("sine",N(root),tb,BEAT*1.8,.3,{a:.02,hold:BEAT,r:BEAT*.8});K.osc("sine",N(root),tb+BEAT*2.5,BEAT,.22,{a:.02,r:BEAT});
+    ch.forEach(n=>rh(N(n),tb,BAR*.9,.03));ch.slice(1).forEach(n=>rh(N(n),tb+BEAT*2.75,BEAT*.8,.02));
+    if(bar>=2){K.kick(tb,.5);K.kick(tb+BEAT*1.5,.3);K.kick(tb+BEAT*2.25,.35);K.noise(tb+BEAT,.3,.16,"bandpass",1800,1.3,.7);K.noise(tb+BEAT*3,.3,.16,"bandpass",1800,1.3,.7);
+      for(let h=0;h<8;h++)K.noise(tb+h*BEAT/2+(h%2?BEAT*.08:0),.05,h%2?.015:.025,"highpass",7000)}}
+  return L}
+const TRACKS=[{n:"Fog",f:buildTune,g:1.3},{n:"Letter",f:buildLetter,g:1.8},{n:"Lake",f:buildLake,g:2.05},{n:"Ash",f:buildAsh,g:4},{n:"Rain",f:buildRain,g:1.28},{n:"Promise",f:buildPromise,g:2.5},{n:"Rust",f:buildRust,g:1.05},{n:"Static",f:buildStatic,g:3.6}];
 function musicOn(){ac();if(mus)return;const g=AC.createGain();g.gain.setValueAtTime(0,AC.currentTime);g.gain.linearRampToValueAtTime(1,AC.currentTime+2);g.connect(MG);
   const ti=((A.trk|0)%TRACKS.length+TRACKS.length)%TRACKS.length;A.trk=ti+1;asave();
   mus={g,next:AC.currentTime+.1,timer:0,ti,loops:0};
