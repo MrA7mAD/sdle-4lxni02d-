@@ -1550,9 +1550,9 @@ function drawQ(){const r=G.run,qi=r.ids[r.idx],q=Q[qi];if(r.mode==="study"&&!r.p
   const ops=r.perm.map((oi,k)=>{let c="gop";if(done){if(q.a.includes(oi))c+=" ok";else if(oi===r.ans)c+=" bad";else c+=" dim"}else if(k===G.sel)c+=" sel";
     return '<div class="'+c+'" data-i="'+k+'"><span class="b bN">'+String.fromCharCode(65+k)+'</span><span>'+esc(q.o[oi])+'</span></div>'}).join("");
   let fb="";if(done){const ok=q.a.includes(r.ans);fb='<div class="gfb"><b class="t" style="color:'+(ok?'#86e0b0':'#f5a3b3')+'">'+(ok?'Correct!':'Not quite — answer: '+esc(q.o[q.a[0]]))+'</b>'+(q.e?'<div style="margin-top:6px">'+esc(q.e)+'</div>':'')+'</div>'}
-  const fr=!!r.fresh;r.fresh=false;if(fr)setTimeout(()=>window.dispatchEvent(new CustomEvent("gfx",{detail:{t:"q"}})),0);root().innerHTML='<div class="gw'+(fr?' fresh':'')+'">'+hud+bar+'<div class="gmeta">'+esc(q.i)+' · '+esc(SECS[q.s]?SECS[q.s][0]:"")+(q.by?' · '+esc(q.by):'')+'</div>'+
+  const fr=!!r.fresh;r.fresh=false;if(fr)setTimeout(()=>window.dispatchEvent(new CustomEvent("gfx",{detail:{t:"q"}})),0);root().innerHTML='<div class="gw'+(fr?' fresh':'')+'">'+hud+bar+'<div class="gmeta">'+(P.bm[q.i]?'🔖 ':'')+esc(q.i)+' · '+esc(SECS[q.s]?SECS[q.s][0]:"")+(q.by?' · '+esc(q.by):'')+'</div>'+
    '<div class="gimg">'+imgs(q.pi)+'</div><div class="gqt">'+esc(q.q)+'</div><div class="gopts">'+ops+'</div>'+fb+
-   hint(done?(r.mode==="study"?'<span>'+HD("◀ ▶")+' previous / next</span>':'')+'<span>'+HB("A")+' next</span><span>'+HB("Y")+' '+(P.bm[q.i]?'bookmarked ✓':'bookmark')+'</span><span>'+HD("☰")+' pause</span>':'<span>'+HD("✚")+' choose</span><span>'+HB("A")+' answer</span>'+(r.mode==="study"?'<span>'+HD("◀ ▶")+' previous / next</span>':'')+'<span>'+HD("☰")+' pause</span>')+'</div>';
+   hint(done?(r.mode==="study"?'<span>'+HD("◀ ▶")+' previous / next</span>':'')+'<span>'+HB("A")+' next</span><span>'+HB("Y")+' '+(P.bm[q.i]?'bookmarked ✓':'bookmark')+'</span><span>'+HD("☰")+' pause</span>':'<span>'+HD("✚")+' choose</span><span>'+HB("A")+' answer</span><span>'+HB("Y")+' '+(P.bm[q.i]?'bookmarked ✓':'bookmark')+'</span>'+(r.mode==="study"?'<span>'+HD("◀ ▶")+' previous / next</span>':'')+'<span>'+HD("☰")+' pause</span>')+'</div>';
   if(done){const f=root().querySelector(".gfb");f&&f.scrollIntoView({block:"nearest",behavior:"smooth"})}else root().scrollTop=0}
 function answer(k){const r=G.run;if(r.ans!=null||k>=r.perm.length)return;const qi=r.ids[r.idx],q=Q[qi],oi=r.perm[k],ok=q.a.includes(oi);
   r.ans=oi;r.n++;if(r.mode==="study"){S.picks[qi]=oi;record(qi,oi);save();saveS()}else{const s0=S;S=null;try{record(qi,oi)}finally{S=s0}const h=P.hist.find(x=>x.id===r.hid);if(h){h.r[q.i]=ok?1:0;h.t1=Date.now()}save()}
@@ -1587,9 +1587,9 @@ function act(b){if(!G.on)return;
     if(r.mode==="study"&&(b==="left"||b==="right")){sfx.move();goTo(r.idx+(b==="left"?-1:1),b==="left"?-1:1);return}
     if(r.ans==null){const k=BTN.indexOf(b);
       if(b==="up"||b==="down"){G.sel=(G.sel+(b==="up"?-1:1)+r.perm.length)%r.perm.length;sfx.move();root().querySelectorAll(".gop").forEach((o,k)=>o.classList.toggle("sel",k===G.sel));return}
-      if(b==="A")return answer(G.sel);if(b==="B"){G.scr="pause";G.sel=0;return draw()}return}
+      if(b==="A")return answer(G.sel);if(b==="Y"){toggleBm(r.ids[r.idx]);sfx.move();toastG(P.bm[Q[r.ids[r.idx]].i]?"🔖 Bookmarked":"Bookmark removed");return drawQ()}if(b==="B"){G.scr="pause";G.sel=0;return draw()}return}
     if(b==="A")return next();
-    if(b==="Y"){toggleBm(r.ids[r.idx]);return drawQ()}
+    if(b==="Y"){toggleBm(r.ids[r.idx]);sfx.move();toastG(P.bm[Q[r.ids[r.idx]].i]?"🔖 Bookmarked":"Bookmark removed");return drawQ()}
     if(b==="B"){G.scr="pause";G.sel=0;return draw()}
     return}
   if(G.scr==="pause"){if(b==="up"||b==="down"){G.sel=1-G.sel;sfx.move();return draw()}
