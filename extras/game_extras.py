@@ -220,7 +220,8 @@ function ensurePoll(){if(!G.raf&&navigator.getGamepads)poll()}
 setInterval(()=>{try{if(!G.raf&&[...navigator.getGamepads()].some(Boolean))poll()}catch(e){}},700);
 window.addEventListener("gamepadconnected",e=>{ensurePoll();if(!G.on)toastG("🎮 Controller connected — press ☰ (Menu/Start) to open Game mode")});
 document.addEventListener("keydown",e=>{if(!G.on)return;const k=e.key,m={ArrowUp:"up",ArrowDown:"down",ArrowLeft:"left",ArrowRight:"right",Enter:"A",Escape:"B",Backspace:"B"," ":"A",p:"start",P:"start"};
-  let b=m[k];if(!b&&G.scr==="q"&&G.run&&G.run.ans==null){const n="1234".indexOf(k);if(n>=0)b=BTN[n]}
+  let b=m[k];const lk=(k||"").toLowerCase();
+  if(!b&&G.scr==="q"&&G.run){if(lk==="y"||lk==="s")b="Y";else if(G.run.ans==null){let n="1234".indexOf(k);if(n<0)n="abcd".indexOf(lk);if(n>=0&&n<G.run.perm.length){e.preventDefault();e.stopImmediatePropagation();G.sel=n;act("A");return}}}
   if(b){e.preventDefault();act(b)}e.stopPropagation();e.stopImmediatePropagation()},true);
 window.openGame=function(){if(typeof B==="undefined"||!B){const last=lsGet(LSB)||ORDER[0];useBank(BANKS[last]?last:ORDER[0]);$("#pick").hidden=true;$("#app").hidden=false;go("home")}
   stopTick();G.on=true;G.scr="menu";G.sel=0;root().classList.add("on");document.documentElement.style.overflow="hidden";drawMenu();ensurePoll()};
