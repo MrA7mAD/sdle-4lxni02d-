@@ -190,7 +190,45 @@ function buildRain(ctx,out,t0){const K=tkKit(ctx,out),N=K.N,BEAT=60/74,BAR=BEAT*
     if(bar>=2){K.kick(tb,.5);K.kick(tb+BEAT*1.5,.3);K.kick(tb+BEAT*2.25,.35);K.noise(tb+BEAT,.3,.16,"bandpass",1800,1.3,.7);K.noise(tb+BEAT*3,.3,.16,"bandpass",1800,1.3,.7);
       for(let h=0;h<8;h++)K.noise(tb+h*BEAT/2+(h%2?BEAT*.08:0),.05,h%2?.015:.025,"highpass",7000)}}
   return L}
-const TRACKS=[{n:"Fog",f:buildTune,g:1.3},{n:"Letter",f:buildLetter,g:1.8},{n:"Lake",f:buildLake,g:2.05},{n:"Ash",f:buildAsh,g:4},{n:"Rain",f:buildRain,g:1.28},{n:"Promise",f:buildPromise,g:2.5},{n:"Rust",f:buildRust,g:1.05},{n:"Static",f:buildStatic,g:3.6}];
+// 9) "Radio" — music box in C# minor over radio static, slow 6/8. ~46 s.
+function buildRadio(ctx,out,t0){const K=tkKit(ctx,out),N=K.N,E8=60/150,BAR=E8*6,ec=K.echo(E8*3,.4);
+  {const s=ctx.createBufferSource(),fl=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=tkKit.nb;s.loop=true;fl.type="bandpass";fl.frequency.value=1800;fl.Q.value=.6;K.env(g,t0,3,.025,16*BAR-6,3);s.connect(fl);fl.connect(g);g.connect(K.dry);s.start(t0);s.stop(t0+16*BAR)}
+  const mb=(f,t,v)=>{K.osc("sine",f,t,1.6,v,{a:.003,r:1.6,rev:.7,to:ec});K.osc("sine",f*4.01,t,.35,v*.25,{a:.002,r:.35});K.osc("triangle",f*2,t,.6,v*.2,{a:.003,r:.6})};
+  const M=["C#5","E5","G#5","E5","C#5","B4","A4","C#5","E5","C#5","A4","G#4","F#4","A4","C#5","A4","F#4","E4","G#4","B4","D#5","B4","G#4","B4"];
+  const BS=["C#3","A2","F#2","G#2"];
+  for(let bar=0;bar<16;bar++){const tb=t0+bar*BAR;K.osc("sine",N(BS[(bar>>1)%4]),tb,BAR,.12,{a:.05,hold:BAR*.4,r:BAR*.5,rev:.4});
+    for(let e=0;e<6;e++){const n=M[((bar%8)*3+e)%M.length];if(e%2===0||bar>=8)mb(N(n),tb+e*E8+(Math.random()*.02),.06*(e===0?1.2:1))}}
+  for(let i=0;i<5;i++){const t=t0+rnd2(4,16*BAR-4);K.osc("sine",N("A5")*(1+Math.random()*.05),t,1.2,.02,{a:.4,r:.8,vib:9,rev:1})}
+  return 16*BAR}
+function rnd2(a,b){return a+Math.random()*(b-a)}
+// 10) "Hallway" — slow dark trip-hop, heartbeat kick, muted guitar chords, B minor 66 bpm. ~58 s.
+function buildHallway(ctx,out,t0){const K=tkKit(ctx,out),N=K.N,BEAT=60/66,BAR=BEAT*4,ec=K.echo(BEAT*.75,.35);
+  const CH=[["B1",["B2","F#3","D4"]],["G1",["G2","D3","B3"]],["E2",["E3","B3","G4"]],["F#1",["F#2","C#3","A#3"]]];
+  const gt=(f,t,v)=>{K.osc("sawtooth",f,t,.45,v,{a:.003,r:.45,lp:1400,rev:.5,to:ec});K.osc("triangle",f*2,t,.3,v*.4,{a:.003,r:.3,lp:2200})};
+  for(let bar=0;bar<16;bar++){const tb=t0+bar*BAR,[root,ch]=CH[bar%4];K.osc("sine",N(root),tb,BAR*.9,.3,{a:.05,hold:BAR*.5,r:BAR*.4});
+    [0,1.5,2.5].forEach(b=>ch.forEach((n,i)=>gt(N(n),tb+b*BEAT+i*.015,.022)));
+    if(bar>=2){K.kick(tb,.6);K.kick(tb+BEAT*.35,.35);K.kick(tb+BEAT*2,.55);K.kick(tb+BEAT*2.35,.3);K.noise(tb+BEAT,.5,.12,"bandpass",1500,1.4,.7);K.noise(tb+BEAT*3,.5,.12,"bandpass",1500,1.4,.7)}
+    if(bar>=8&&bar%2===0)K.osc("triangle",N(ch[2])*2,tb+BEAT*.5,BAR*1.6,.03,{a:.4,hold:BAR*.6,r:BAR*.8,vib:5,rev:1,to:ec})}
+  return 16*BAR}
+// 11) "Snowfall" — calm ambient pads with sparkles, D major 7 / B minor 9, no drums. ~64 s.
+function buildSnowfall(ctx,out,t0){const K=tkKit(ctx,out),N=K.N,L=64,ec=K.echo(.9,.45);
+  const P=[[0,["D3","F#3","A3","C#4"]],[16,["B2","D3","F#3","C#4"]],[32,["G2","B2","D3","F#3"]],[48,["A2","C#3","E3","G#3"]]];
+  for(const[at,ch]of P)ch.forEach((n,i)=>K.osc("sine",N(n),t0+at,17,.06,{a:5,hold:6,r:6,rev:1.1,det:i*3}));
+  for(const[at,ch]of P)K.osc("sine",N(ch[0])/2,t0+at,16,.12,{a:3,hold:8,r:5});
+  for(let i=0;i<40;i++){const at=i*1.55+Math.random()*.6,ch=P[Math.min(3,Math.floor(at/16))][1],n=ch[Math.floor(Math.random()*4)];K.osc("sine",N(n)*4,t0+at,2.2,.018+Math.random()*.012,{a:.004,r:2.2,rev:1.2,to:ec})}
+  return L}
+// 12) "Otherworld" — industrial rhythm: metal clanks, sub drone, distorted pulse, 90 bpm. ~43 s.
+function buildOtherworld(ctx,out,t0){const K=tkKit(ctx,out),N=K.N,BEAT=60/90,BAR=BEAT*4,L=16*BAR,ec=K.echo(BEAT*.5,.3);
+  const ws=ctx.createWaveShaper();{const c=new Float32Array(1024);for(let i=0;i<1024;i++){const x=i/512-1;c[i]=Math.tanh(5*x)}ws.curve=c}const wg=ctx.createGain();wg.gain.value=.35;ws.connect(wg);wg.connect(K.dry);K.send(wg,.4);
+  K.osc("sawtooth",N("C1"),t0,L-2,.07,{a:3,hold:L-8,r:3,lp:150});
+  const clank=(t,f,v)=>{[1,1.83,2.71,3.9].forEach((m,j)=>K.osc("square",f*m,t,.5/(j+1),v/(j+1.5),{a:.002,r:.5/(j+1),lp:5000,rev:.9,to:ec}))};
+  for(let bar=0;bar<16;bar++){const tb=t0+bar*BAR;
+    for(let s=0;s<16;s++){const t=tb+s*BEAT/4;if([0,6,8,11].includes(s)){const o=ctx.createOscillator(),g=ctx.createGain();o.type="sawtooth";o.frequency.value=N(bar%8<4?"C2":"C#2");o.connect(g);g.connect(ws);K.env(g,t,.005,.5,.06,.12);o.start(t);o.stop(t+.25)}
+      if(bar>=2&&(s===4||s===12))K.noise(t,.35,.22,"bandpass",900,1.4,2);if(bar>=4&&s%2===1)K.noise(t,.04,.03,"highpass",8000)}
+    if(bar>=2){K.kick(tb,.7);K.kick(tb+BEAT*2,.6);if(bar%2)K.kick(tb+BEAT*2.75,.4)}
+    if(bar%2===0)clank(tb+BEAT*1.5,N(bar%4?"G3":"F#3"),.05);if(bar>=8&&bar%4===3)clank(tb+BEAT*3.25,N("C#4"),.04)}
+  return L}
+const TRACKS=[{n:"Fog",f:buildTune,g:1.3},{n:"Letter",f:buildLetter,g:1.8},{n:"Lake",f:buildLake,g:2.05},{n:"Ash",f:buildAsh,g:4},{n:"Rain",f:buildRain,g:1.28},{n:"Promise",f:buildPromise,g:2.5},{n:"Rust",f:buildRust,g:1.05},{n:"Static",f:buildStatic,g:3.6},{n:"Snowfall",f:buildSnowfall,g:2.2},{n:"Hallway",f:buildHallway,g:1.08},{n:"Radio",f:buildRadio,g:2.4},{n:"Otherworld",f:buildOtherworld,g:.97}];
 function musicOn(){ac();if(mus)return;const g=AC.createGain();g.gain.setValueAtTime(0,AC.currentTime);g.gain.linearRampToValueAtTime(1,AC.currentTime+2);g.connect(MG);
   const ti=((A.trk|0)%TRACKS.length+TRACKS.length)%TRACKS.length;A.trk=ti+1;asave();
   mus={g,next:AC.currentTime+.1,timer:0,ti,loops:0};
