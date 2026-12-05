@@ -355,7 +355,7 @@ html.pad :focus{outline:3px solid #38bdf8!important;outline-offset:3px;border-ra
 #gfx.on{display:block}
 #game.fx{background:transparent}
 #game.fx::before,#game.fx::after{display:none}
-#game.fx .gop,#game.fx .mi,#game.fx .gfb{background:rgba(10,16,28,.55)}
+#game.fx .gop,#game.fx .mi,#game.fx .gfb{background:rgba(10,16,28,.72);-webkit-backdrop-filter:none;backdrop-filter:none}
 #game.fx .gqt,#game.fx .gfb,#game.fx .ghud{text-shadow:0 1px 12px rgba(0,0,0,.6)}
 #gfxname{position:fixed;left:18px;bottom:14px;z-index:9002;color:rgba(220,230,240,.45);font:500 12px system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;pointer-events:none;display:none}
 #gfx.on~#gfxname{display:block}
@@ -1298,7 +1298,7 @@ function hitShip(st){if(st.inv>0&&st.lives>0)return;st.lives--;st.inv=1.5;st.sha
 const cv=document.createElement("canvas");cv.id="gfx";document.body.appendChild(cv);const nm=document.createElement("div");nm.id="gfxname";document.body.appendChild(nm);
 const c=cv.getContext("2d");let W=0,H=0,DPR=1,raf=0,last=0,on=false;
 const rnd=(a,b)=>a+Math.random()*(b-a);
-function size(){DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;c.setTransform(DPR,0,0,DPR,0,0);if(cur)cur.img=paint(cur.sc);if(prev)prev.img=paint(prev.sc)}
+function size(){DPR=1;W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;c.setTransform(DPR,0,0,DPR,0,0);if(cur)cur.img=paint(cur.sc);if(prev)prev.img=paint(prev.sc)}
 // ---- scene painters (static layers rendered once per scene) ----
 function off(){const o=document.createElement("canvas");o.width=W*DPR;o.height=H*DPR;const x=o.getContext("2d");x.setTransform(DPR,0,0,DPR,0,0);return[o,x]}
 function sky(x,top,bot){const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,top);g.addColorStop(1,bot);x.fillStyle=g;x.fillRect(0,0,W,H)}
@@ -1461,12 +1461,14 @@ function frame(ts){raf=requestAnimationFrame(frame);const dt=Math.min(.05,(ts-(l
   // fog
   if(!fogImg)fogImg=fogTex();const fx=(ts/1000*12)%W;c.globalAlpha=.9;c.drawImage(fogImg,-fx,H*.35,W,H*.75);c.drawImage(fogImg,W-fx,H*.35,W,H*.75);c.globalAlpha=.5;const fx2=(ts/1000*6)%W;c.drawImage(fogImg,fx2,H*.15,W,H*.6);c.drawImage(fogImg,fx2-W,H*.15,W,H*.6);c.globalAlpha=1;
   // particles
-  for(const p of P){p.ph+=dt;if(p.k==="rain"){p.x+=p.vx*dt;p.y+=p.vy*dt;c.strokeStyle="rgba(190,205,220,"+p.a+")";c.lineWidth=1;c.beginPath();c.moveTo(p.x,p.y);c.lineTo(p.x+p.vx*.03,p.y-p.r);c.stroke()}
+  let rainP=0;c.lineWidth=1;
+  for(const p of P){p.ph+=dt;if(p.k==="rain"){p.x+=p.vx*dt;p.y+=p.vy*dt;if(!rainP){rainP=1;c.beginPath()}c.moveTo(p.x,p.y);c.lineTo(p.x+p.vx*.03,p.y-p.r)}
     else if(p.k==="fire"){p.x+=(p.vx+Math.sin(p.ph*1.3)*6)*dt;p.y+=(p.vy+Math.cos(p.ph)*5)*dt;const al=.5+.5*Math.sin(p.ph*1.7);glowDot(p.x,p.y,p.r*4,"255,230,140",al*.6)}
     else if(p.k==="ember"){p.x+=(p.vx+Math.sin(p.ph*2)*10)*dt;p.y+=p.vy*dt;glowDot(p.x,p.y,p.r*4,"255,120,50",p.a*(.6+.4*Math.sin(p.ph*5)));if(p.y<-20){p.y=H+10;p.x=rnd(0,W)}}
     else if(p.k==="stars"){c.fillStyle="rgba(255,255,255,"+(p.a*(.6+.4*Math.sin(p.ph*2)))+")";c.fillRect(p.x,p.y,p.r,p.r)}
     else{p.x+=(p.vx+Math.sin(p.ph)*4)*dt;p.y+=p.vy*dt;c.fillStyle=(p.k==="ash"?"rgba(215,210,205,":p.k==="dust"?"rgba(225,235,210,":"rgba(240,245,255,")+p.a+")";c.beginPath();c.arc(p.x,p.y,p.r,0,7);c.fill()}
     if(p.y>H+20||p.x<-30||p.x>W+30||p.y<-30){Object.assign(p,newP(p.k,false));if(p.k==="rain")p.y=rnd(-50,0)}}
+  if(rainP){c.strokeStyle="rgba(190,205,220,.22)";c.stroke()}
   // answer effects
   for(let i=FX.length-1;i>=0;i--){const f=FX[i];f.life+=dt;const k=f.life/f.max;if(k>=1){FX.splice(i,1);continue}
     if(f.ring){c.strokeStyle="rgba(170,235,205,"+(.6*(1-k))+")";c.lineWidth=3*(1-k)+1;c.beginPath();c.arc(f.x,f.y,(f.big?260:180)*Math.pow(k,.6),0,7);c.stroke();if(f.big){c.strokeStyle="rgba(190,180,255,"+(.4*(1-k))+")";c.beginPath();c.arc(f.x,f.y,340*Math.pow(k,.7),0,7);c.stroke()}}
@@ -1475,7 +1477,8 @@ function frame(ts){raf=requestAnimationFrame(frame);const dt=Math.min(.05,(ts-(l
   if(cur.sc.flick){const fl=Math.sin(ts/90)*Math.sin(ts/37)>.75||Math.random()<.008;if(fl){c.fillStyle="rgba(0,0,0,.35)";c.fillRect(0,0,W,H)}}
   if(flash>0){c.fillStyle="rgba(220,240,255,"+flash*.18+")";c.fillRect(0,0,W,H);flash=Math.max(0,flash-dt*1.6)}
   c.restore()}
-function glowDot(x,y,r,col,a){const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,"rgba("+col+","+a+")");g.addColorStop(1,"rgba("+col+",0)");c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2)}
+const SPR={};function sprite(col){let o=SPR[col];if(o)return o;o=document.createElement("canvas");o.width=o.height=64;const x=o.getContext("2d"),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,"rgba("+col+",1)");g.addColorStop(.4,"rgba("+col+",.45)");g.addColorStop(1,"rgba("+col+",0)");x.fillStyle=g;x.fillRect(0,0,64,64);return SPR[col]=o}
+function glowDot(x,y,r,col,a){if(a<=.01)return;c.globalAlpha=Math.min(1,a);c.drawImage(sprite(col),x-r,y-r,r*2,r*2);c.globalAlpha=1}
 window.__gfxScene=i=>{nextScene(i);return SCENES.length};
 function start(){if(on)return;on=true;size();cv.classList.add("on");const g=document.getElementById("game");g&&g.classList.add("fx");if(!cur)nextScene();last=0;raf=requestAnimationFrame(frame)}
 function stop(){on=false;cancelAnimationFrame(raf);cv.classList.remove("on");FX=[]}
