@@ -1,0 +1,49 @@
+# Builds the December 2026 Recalls bank from extras/dec.py and adds/replaces it in index.html (idempotent).
+# Also marks November questions that were asked again in December.
+import json, re, sys, random, importlib.util, os
+repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+html = sys.argv[1] if len(sys.argv) > 1 else repo + "/index.html"
+sp = importlib.util.spec_from_file_location("dec", repo + "/extras/dec.py"); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m)
+s = open(html, encoding="utf-8").read()
+mm = re.search(r'(<script id="banknov" type="application/json">)(.*?)(</script>)', s, re.S); assert mm
+nov = json.loads(mm.group(2).replace("<\\/", "</")); nid = {q["i"]: q for q in nov["q"]}
+TAG = "December 2026 — "
+for q in nov["q"]:
+    if q.get("rep"): q["rep"] = [r for r in q["rep"] if not r.startswith(TAG)] or None
+    if "rep" in q and not q["rep"]: del q["rep"]
+def resolve(x):
+    if x in nid: return x
+    hit = [q["i"] for q in nov["q"] if q["q"].startswith(x)]; assert len(hit) == 1, x; return hit[0]
+rng = random.Random(1203); bank = {"q": [], "img": {}}
+for d in m.D:
+    k = d["k"]; qid = "DEC3-%d" % k[0]; o = d["o"]; assert len(set(o)) == len(o)
+    idx = list(range(len(o))); rng.shuffle(idx)
+    q = {"i": qid, "s": d["s"], "q": d["q"], "o": [o[i] for i in idx], "a": [idx.index(0)], "k": "mcq", "e": d["e"],
+         "c": d.get("c", "Answer marked in the source file"), "by": "3 Dec exam",
+         "n": "From the '03 December 2026' SDLE review file (Q" + ", Q".join(map(str, k)) + ")." + d.get("n", "")}
+    rep = []
+    if len(k) > 1: rep.append("3 Dec exam — recalled %d times in the same file" % len(k))
+    for x in sum((m.NOV.get(i, []) for i in k), []):
+        i = resolve(x); rep.append("November 2026 recalls (" + i + ")")
+        nq = nid[i]; nq.setdefault("rep", []); nq["rep"].append(TAG + "3 Dec exam (" + qid + ")")
+    if rep: q["rep"] = list(dict.fromkeys(rep))
+    bank["q"].append(q)
+json.dump(bank, open(repo + "/extras/dec.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+enc = lambda b: json.dumps(b, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+s = s[:mm.start(2)] + enc(nov) + s[mm.end(2):]
+open(repo + "/extras/nov.json", "w", encoding="utf-8").write(json.dumps(nov, ensure_ascii=False, separators=(",", ":")))
+tag = '<script id="bankdec" type="application/json">'
+if tag in s:
+    s = re.sub(r'(<script id="bankdec" type="application/json">).*?(</script>)', lambda x: x.group(1) + enc(bank) + x.group(2), s, count=1, flags=re.S)
+else:
+    i = s.find('<script id="banknov"'); s = s[:i] + tag + enc(bank) + '</script>\n' + s[i:]
+    n = re.search(r'"nov":\{id:"nov".*?secs:(\[\[.*?\]\])\},', s, re.S); assert n
+    entry = (' "dec":{id:"dec",tag:"Dec",name:"December 2026 Recalls",'
+             'blurb:"Recalls from the December 2026 exams, starting with the 3 Dec exam review file, as multiple choice. Questions also asked in November are tagged as repeated.",'
+             'doc:"progressdec",ls:"sdle-dec26-progress-v1",lss:"sdle-dec26-session-v1",kindFilter:null,\n   secs:' + n.group(1) + '},\n')
+    s = s[:n.start()] + entry + s[n.start():]
+    s, c = re.subn(r'const ORDER=\["nov",', 'const ORDER=["dec","nov",', s, count=1); assert c == 1
+s = s.replace('(B.id==="oct"||B.id==="nov")?srcList()', '(B.id==="oct"||B.id==="nov"||B.id==="dec")?srcList()')
+s = s.replace(r'k.match(/^(\d+) (Oct|Nov)/)', r'k.match(/^(\d+) (Oct|Nov|Dec)/)')
+open(html, "w", encoding="utf-8").write(s)
+print("December bank:", len(bank["q"]), "questions;", sum(1 for q in bank["q"] if any(r.startswith("November") for r in q.get("rep", []))), "also asked in November")
