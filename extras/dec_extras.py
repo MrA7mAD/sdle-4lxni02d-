@@ -28,6 +28,21 @@ for d in m.D:
         nq = nid[i]; nq.setdefault("rep", []); nq["rep"].append(TAG + "3 Dec exam (" + qid + ")")
     if rep: q["rep"] = list(dict.fromkeys(rep))
     bank["q"].append(q)
+for d in m.D10:
+    k = d["k"]; qid = "DEC10-%d" % k[0]; o = d["o"]; assert len(set(o)) == len(o)
+    idx = list(range(len(o))); rng.shuffle(idx)
+    q = {"i": qid, "s": d["s"], "q": d["q"], "o": [o[i] for i in idx], "a": [idx.index(0)], "k": "mcq", "e": d["e"],
+         "c": d.get("c", "Answer given in the recall"), "by": "10 Dec exam",
+         "n": "From the 10 December 2026 exam recall shared by Ahmad Abdullah (item " + str(k[0]) + ")."}
+    rep = []
+    for x in d.get("nov", []):
+        i = resolve(x); rep.append("November 2026 recalls (" + i + ")")
+        nid[i].setdefault("rep", []); nid[i]["rep"].append(TAG + "10 Dec exam (" + qid + ")")
+    if rep: q["rep"] = rep
+    bank["q"].append(q)
+did = {q["i"]: q for q in bank["q"]}
+for k, v in m.REP10.items():
+    did[k].setdefault("rep", []); did[k]["rep"].append("10 Dec exam (item " + v + ")")
 json.dump(bank, open(repo + "/extras/dec.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 enc = lambda b: json.dumps(b, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 s = s[:mm.start(2)] + enc(nov) + s[mm.end(2):]
@@ -39,7 +54,7 @@ else:
     i = s.find('<script id="banknov"'); s = s[:i] + tag + enc(bank) + '</script>\n' + s[i:]
     n = re.search(r'"nov":\{id:"nov".*?secs:(\[\[.*?\]\])\},', s, re.S); assert n
     entry = (' "dec":{id:"dec",tag:"Dec",name:"December 2026 Recalls",'
-             'blurb:"Recalls from the December 2026 exams, starting with the 3 Dec exam review file, as multiple choice. Questions also asked in November are tagged as repeated.",'
+             'blurb:"Recalls from the December 2026 exams: the 3 Dec exam review file and the 10 Dec recall, as multiple choice. Questions asked again are tagged as repeated, including ones from November.",'
              'doc:"progressdec",ls:"sdle-dec26-progress-v1",lss:"sdle-dec26-session-v1",kindFilter:null,\n   secs:' + n.group(1) + '},\n')
     s = s[:n.start()] + entry + s[n.start():]
     s, c = re.subn(r'const ORDER=\["nov",', 'const ORDER=["dec","nov",', s, count=1); assert c == 1
