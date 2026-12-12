@@ -33,8 +33,7 @@ print('cache ->',v+1)
 import subprocess, os
 if os.path.exists('/home/claude/tools/deema.json'):
     subprocess.run(['python3','/home/claude/tools/oct_extras.py',repo+'/index.html','/home/claude/tools/deema.json'],check=True)
-if os.path.exists('/home/claude/tools/kmz/kmz.json'):
-    subprocess.run(['python3','/home/claude/tools/kmz_extras.py',repo+'/index.html','/home/claude/tools/kmz/kmz.json'],check=True)
+subprocess.run(['python3',repo+'/extras/kmz_extras.py',repo+'/index.html',repo+'/extras/kmz/kmz.json'],check=True)
 subprocess.run(['python3',repo+'/extras/nov_extras.py',repo+'/index.html',repo+'/extras/nov.json'],check=True)
 subprocess.run(['python3',repo+'/extras/dec_extras.py',repo+'/index.html'],check=True)
 subprocess.run(['python3','/home/claude/tools/ui_extras.py',repo+'/index.html'],check=True)
