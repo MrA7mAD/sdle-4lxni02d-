@@ -40,7 +40,27 @@ for d in m.D10:
         nid[i].setdefault("rep", []); nid[i]["rep"].append(TAG + "10 Dec exam (" + qid + ")")
     if rep: q["rep"] = rep
     bank["q"].append(q)
+import io, base64
+from PIL import Image
+for d in m.D10B:
+    qid = "DEC10-" + d["k"]; o = d["o"]; assert len(set(o)) == len(o), qid
+    idx = list(range(len(o))); rng.shuffle(idx)
+    src = "the 'SDLE | 10 December 2026' revision file (Q" + d["k"][1:] + ")" if d["k"][0] == "P" else "a typed list of 10 Dec exam questions (item " + d["k"][1:] + ")"
+    q = {"i": qid, "s": d["s"], "q": d["q"], "o": [o[i] for i in idx], "a": [idx.index(0)], "k": "mcq", "e": d["e"],
+         "c": d.get("c", "Answer given in the source"), "by": "10 Dec exam", "n": "From " + src + "."}
+    if d.get("img"):
+        im = Image.open(repo + "/" + d["img"]).convert("RGB"); im.thumbnail((900, 900)); buf = io.BytesIO(); im.save(buf, "WEBP", quality=80)
+        bank["img"][qid + "_0"] = "data:image/webp;base64," + base64.b64encode(buf.getvalue()).decode(); q["pi"] = [qid + "_0"]
+    rep = ["10 Dec exam — " + a for a in d.get("also", [])]
+    for x in d.get("nov", []):
+        i = resolve(x); rep.append("November 2026 recalls (" + i + ")")
+        nid[i].setdefault("rep", []); nid[i]["rep"].append(TAG + "10 Dec exam (" + qid + ")")
+    if rep: q["rep"] = rep
+    bank["q"].append(q)
 did = {q["i"]: q for q in bank["q"]}
+for k, v in m.REP10B.items():
+    did[k].setdefault("rep", []); did[k]["rep"].append("10 Dec exam (" + v + ")")
+for k, v in m.NOTE10B.items(): did[k]["c"] += v
 for k, v in m.REP10.items():
     did[k].setdefault("rep", []); did[k]["rep"].append("10 Dec exam (item " + v + ")")
 json.dump(bank, open(repo + "/extras/dec.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
@@ -54,7 +74,7 @@ else:
     i = s.find('<script id="banknov"'); s = s[:i] + tag + enc(bank) + '</script>\n' + s[i:]
     n = re.search(r'"nov":\{id:"nov".*?secs:(\[\[.*?\]\])\},', s, re.S); assert n
     entry = (' "dec":{id:"dec",tag:"Dec",name:"December 2026 Recalls",'
-             'blurb:"Recalls from the December 2026 exams: the 3 Dec exam review file and the 10 Dec recall, as multiple choice. Questions asked again are tagged as repeated, including ones from November.",'
+             'blurb:"Recalls from the December 2026 exams: the 3 Dec exam review file and the 10 Dec recalls, as multiple choice. Questions asked again are tagged as repeated, including ones from November.",'
              'doc:"progressdec",ls:"sdle-dec26-progress-v1",lss:"sdle-dec26-session-v1",kindFilter:null,\n   secs:' + n.group(1) + '},\n')
     s = s[:n.start()] + entry + s[n.start():]
     s, c = re.subn(r'const ORDER=\["nov",', 'const ORDER=["dec","nov",', s, count=1); assert c == 1
