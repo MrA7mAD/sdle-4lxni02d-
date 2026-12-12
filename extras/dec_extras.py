@@ -57,7 +57,23 @@ for d in m.D10B:
         nid[i].setdefault("rep", []); nid[i]["rep"].append(TAG + "10 Dec exam (" + qid + ")")
     if rep: q["rep"] = rep
     bank["q"].append(q)
+for d in m.D12:
+    qid = "DEC12-" + d["k"]; o = d["o"]; assert len(set(o)) == len(o), qid
+    idx = list(range(len(o))); rng.shuffle(idx)
+    q = {"i": qid, "s": d["s"], "q": d["q"], "o": [o[i] for i in idx], "a": [idx.index(0)], "k": "mcq", "e": d["e"],
+         "c": d.get("c", "Answer given in the recall"), "by": "12 Dec exam", "n": "From a scanned 12 December 2026 exam recall."}
+    if d.get("img"):
+        im = Image.open(repo + "/" + d["img"]).convert("RGB"); im.thumbnail((900, 900)); buf = io.BytesIO(); im.save(buf, "WEBP", quality=80)
+        bank["img"][qid + "_0"] = "data:image/webp;base64," + base64.b64encode(buf.getvalue()).decode(); q["pi"] = [qid + "_0"]
+    rep = []
+    for x in d.get("nov", []):
+        i = resolve(x); rep.append("November 2026 recalls (" + i + ")")
+        nid[i].setdefault("rep", []); nid[i]["rep"].append(TAG + "12 Dec exam (" + qid + ")")
+    if rep: q["rep"] = rep
+    bank["q"].append(q)
 did = {q["i"]: q for q in bank["q"]}
+for k, v in m.REP12.items():
+    did[k].setdefault("rep", []); did[k]["rep"].append("12 Dec exam (" + v + ")")
 for k, v in m.REP10B.items():
     did[k].setdefault("rep", []); did[k]["rep"].append("10 Dec exam (" + v + ")")
 for k, v in m.NOTE10B.items(): did[k]["c"] += v
@@ -74,7 +90,7 @@ else:
     i = s.find('<script id="banknov"'); s = s[:i] + tag + enc(bank) + '</script>\n' + s[i:]
     n = re.search(r'"nov":\{id:"nov".*?secs:(\[\[.*?\]\])\},', s, re.S); assert n
     entry = (' "dec":{id:"dec",tag:"Dec",name:"December 2026 Recalls",'
-             'blurb:"Recalls from the December 2026 exams: the 3 Dec exam review file and the 10 Dec recalls, as multiple choice. Questions asked again are tagged as repeated, including ones from November.",'
+             'blurb:"Recalls from the December 2026 exams: the 3, 10 and 12 Dec exam recalls, as multiple choice. Questions asked again are tagged as repeated, including ones from November.",'
              'doc:"progressdec",ls:"sdle-dec26-progress-v1",lss:"sdle-dec26-session-v1",kindFilter:null,\n   secs:' + n.group(1) + '},\n')
     s = s[:n.start()] + entry + s[n.start():]
     s, c = re.subn(r'const ORDER=\["nov",', 'const ORDER=["dec","nov",', s, count=1); assert c == 1
