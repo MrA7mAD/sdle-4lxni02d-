@@ -31,14 +31,13 @@ v=int(re.search(r'sdle-v(\d+)',sw).group(1));open(repo+'/sw.js','w').write(sw.re
 print('cache ->',v+1)
 # Re-add our own extra banks (not in the friend's file)
 import subprocess, os
-if os.path.exists('/home/claude/tools/deema.json'):
-    subprocess.run(['python3','/home/claude/tools/oct_extras.py',repo+'/index.html','/home/claude/tools/deema.json'],check=True)
+subprocess.run(['python3',repo+'/extras/oct_extras.py',repo+'/index.html',repo+'/extras/deema.json'],check=True)
 subprocess.run(['python3',repo+'/extras/kmz_extras.py',repo+'/index.html',repo+'/extras/kmz/kmz.json'],check=True)
 subprocess.run(['python3',repo+'/extras/nov_extras.py',repo+'/index.html',repo+'/extras/nov.json'],check=True)
 subprocess.run(['python3',repo+'/extras/dec_extras.py',repo+'/index.html'],check=True)
-subprocess.run(['python3','/home/claude/tools/ui_extras.py',repo+'/index.html'],check=True)
-subprocess.run(['python3','/home/claude/tools/size_extras.py',repo+'/index.html'],check=True)
-subprocess.run(['python3','/home/claude/tools/sync_extras.py',repo+'/index.html'],check=True)
+subprocess.run(['python3',repo+'/extras/ui_extras.py',repo+'/index.html'],check=True)
+subprocess.run(['python3',repo+'/extras/size_extras.py',repo+'/index.html'],check=True)
+subprocess.run(['python3',repo+'/extras/sync_extras.py',repo+'/index.html'],check=True)
 subprocess.run(['python3',repo+'/extras/save_extras.py',repo+'/index.html'],check=True)
 subprocess.run(['python3',repo+'/extras/game_extras.py',repo+'/index.html'],check=True)
 subprocess.run(['python3',repo+'/extras/game_fx_extras.py',repo+'/index.html'],check=True)
