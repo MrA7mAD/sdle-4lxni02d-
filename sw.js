@@ -1,6 +1,6 @@
 // Offline support: keep a copy of the app on the device.
 // The page checks online first (a quick check when nothing changed) and uses the saved copy when offline or slow.
-const CACHE = "sdle-v75";
+const CACHE = "sdle-v76";
 const CORE = ["./", "./index.html"];
 
 self.addEventListener("install", e => {
@@ -13,7 +13,7 @@ self.addEventListener("fetch", e => {
   const req = e.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
-  const isPage = req.mode === "navigate" || (url.origin === location.origin && url.pathname.endsWith(".html"));
+  const isPage = url.origin === location.origin && (req.mode === "navigate" || url.pathname.endsWith(".html"));
   const isFont = /fonts\.(googleapis|gstatic)\.com$/.test(url.hostname);
   if (!isPage && !isFont && url.origin !== location.origin) return;
   e.respondWith(caches.open(CACHE).then(async c => {
