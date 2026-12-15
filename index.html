@@ -771,7 +771,7 @@ function quiz(){
   }
   const last=S.idx===n-1;
   h+='<div class="qnav"><button class="btn" id="prev"'+(S.idx===0?" disabled":"")+'>Previous</button>'+
-     '<span class="kbd">'+(card?'<kbd>Space</kbd> reveal · <kbd>Y</kbd>/<kbd>N</kbd> grade':'<kbd>A</kbd>–<kbd>D</kbd> answer')+' · <kbd>←</kbd><kbd>→</kbd> move · <kbd>S</kbd> save</span>'+
+     '<span class="kbd">'+(card?'<kbd>Space</kbd> reveal · <kbd>Y</kbd>/<kbd>N</kbd> grade':'<kbd>A</kbd>–<kbd>D</kbd> answer')+' · <kbd>Q</kbd><kbd>E</kbd> or <kbd>←</kbd><kbd>→</kbd> move · <kbd>R</kbd> or <kbd>S</kbd> bookmark</span>'+
      (exam&&last?'<button class="btn pri" id="submit">Submit exam</button>':last?'<button class="btn pri" id="finish">'+(review?"Back to results":"Finish")+'</button>':'<button class="btn pri" id="next">Next</button>')+'</div>';
   $("#view").innerHTML=h;
   document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>choose(+b.dataset.o));
@@ -851,6 +851,7 @@ document.addEventListener("keydown",e=>{
   if(V.name!=="quiz"||$("#app").hidden||$("#layer").innerHTML||document.querySelector(".zoom")||e.metaKey||e.ctrlKey||e.altKey)return;
   if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
   const k=e.key.toLowerCase(),qi=S.ids[S.idx],q=Q[qi],perm=permOf(qi);
+  /*QER-KEYS*/if(k==="e"){if(S.idx<S.ids.length-1)move(1);e.preventDefault();return}if(k==="q"){move(-1);e.preventDefault();return}if(k==="r"){const b=$("#bm");if(b)b.click();e.preventDefault();return}
   if(q.k==="card"){
     if(k===" "){reveal();e.preventDefault();return}
     if(k==="y"){gradeCard(-1);return} if(k==="n"){gradeCard(-2);return}
