@@ -45,6 +45,7 @@ subprocess.run(['python3',repo+'/extras/game_mini_extras.py',repo+'/index.html']
 subprocess.run(['python3',repo+'/extras/arcade_extras.py',repo+'/index.html'],check=True)
 subprocess.run(['python3',repo+'/extras/yt_extras.py',repo+'/index.html'],check=True)
 subprocess.run(['python3',repo+'/extras/keys_extras.py',repo+'/index.html'],check=True)
+subprocess.run(['python3',repo+'/extras/stick_extras.py',repo+'/index.html'],check=True)
 # Textbook checks (references, corrections) — run last
 import glob
 books=sorted(glob.glob(repo+'/extras/book_*.json'))
