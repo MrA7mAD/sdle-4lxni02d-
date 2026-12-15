@@ -120,7 +120,7 @@ function hint(h){return '<div class="ghint">'+h+'</div>'}
 const HB=x=>'<span class="b b'+x+'">'+x+'</span>',HD=x=>'<span class="b bD">'+x+'</span>';
 function drawMenu(){const it=menuItems();G.sel=Math.min(G.sel,it.length-1);
   root().innerHTML='<div class="gw"><h1>SDLE Arcade</h1><div class="gtag">'+esc(B.name)+'</div>'+
-  '<div class="stats"><span class="gchip">⭐ Level '+lvl(GS.xp)+' · '+GS.xp.toLocaleString()+' XP</span><span class="gchip">🏆 Best score '+GS.best.toLocaleString()+'</span><span class="gchip">🔥 Best streak '+GS.bestStreak+'</span></div>'+
+  '<div class="stats"><span class="gchip">⭐ Level '+lvl(GS.xp)+' · '+GS.xp.toLocaleString()+' XP</span><span class="gchip">🏆 Best score '+GS.best.toLocaleString()+'</span><span class="gchip">🔥 Best streak '+GS.bestStreak+'</span><span class="gchip">🔖 '+Object.keys(P.bm||{}).length+' bookmarked</span></div>'+
   '<div class="gmenu">'+it.map((m,i)=>'<div class="mi'+(i===G.sel?' sel':'')+'" data-i="'+i+'"><div>'+m.t+(m.s?'<small>'+m.s+'</small>':'')+'</div>'+(m.v?'<span class="gv">'+(m.lr?'<span class="ar">◀</span>':'')+esc(m.v)+(m.lr?'<span class="ar">▶</span>':'')+'</span>':'')+'</div>').join("")+'</div>'+
   hint('<span>'+HD("✚")+' move</span><span>'+HD("◀ ▶")+' change</span><span>'+HB("A")+' select</span><span>'+HB("B")+' exit</span>')+'</div>'}
 function sess(){return typeof S!=="undefined"&&S&&S.ids&&S.ids.length&&!S.done?S:null}
@@ -149,7 +149,7 @@ function startRun(mode){if(mode==="study"||mode==="studynew")return startStudy(m
   P.hist.push({id:G.run.hid,ti:"🎮 Game · "+(mode==="quick"?"Quick run":mode==="surv"?"Survival":"Fix mistakes"),m:"p",t1:Date.now(),r:{}});if(P.hist.length>300)P.hist.shift();
   G.scr="q";drawQ()}
 function tally(r){let ok=0,bad=0;if(r.mode==="study"){for(const k in S.picks){const i=+k;if(Q[i]&&Q[i].k==="mcq"){if(okOf(i,S.picks[k]))ok++;else bad++}}}else{ok=r.ok;bad=r.n-r.ok}
-  return '<span style="color:#86e0b0">✔ '+ok+'</span><span style="color:#f5a3b3">✖ '+bad+'</span>'}
+  return '<span style="color:#86e0b0">✔ '+ok+'</span><span style="color:#f5a3b3">✖ '+bad+'</span><span style="color:#f3d38a" title="Bookmarked in this bank">🔖 '+Object.keys(P.bm||{}).length+'</span>'}
 function drawQ(){const r=G.run,qi=r.ids[r.idx],q=Q[qi];if(r.mode==="study"&&!r.perm){r.perm=permOf(qi);const pk=S.picks[qi];r.ans=pk===undefined?null:pk;r.t0=Date.now();G.sel=0;r.fresh=true}if(r.ans==null&&!r.perm){r.perm=shuffle(q.o.map((_,k)=>k));r.t0=Date.now();G.sel=0;r.fresh=true}
   const tot=(r.mode==="quick"||r.mode==="study")?r.ids.length:null,mult=Math.min(4,1+Math.floor(r.streak/3));
   const hud='<div class="ghud"><span>'+(r.mode==="surv"?"❤️".repeat(r.hearts)+"🖤".repeat(3-r.hearts):"Q "+(r.idx+1)+(tot?" / "+tot:""))+'</span><span class="sp"></span>'+tally(r)+(r.streak>=3?'<span class="combo">x'+mult+' COMBO</span>':'')+'<span>🔥 '+r.streak+'</span><span>⭐ '+r.score.toLocaleString()+'</span></div>';
