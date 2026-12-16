@@ -35,6 +35,7 @@ subprocess.run(['python3',repo+'/extras/oct_extras.py',repo+'/index.html',repo+'
 subprocess.run(['python3',repo+'/extras/kmz_extras.py',repo+'/index.html',repo+'/extras/kmz/kmz.json'],check=True)
 subprocess.run(['python3',repo+'/extras/nov_extras.py',repo+'/index.html',repo+'/extras/nov.json'],check=True)
 subprocess.run(['python3',repo+'/extras/dec_extras.py',repo+'/index.html'],check=True)
+subprocess.run(['python3',repo+'/extras/hy_extras.py',repo+'/index.html'],check=True)
 subprocess.run(['python3',repo+'/extras/ui_extras.py',repo+'/index.html'],check=True)
 subprocess.run(['python3',repo+'/extras/size_extras.py',repo+'/index.html'],check=True)
 subprocess.run(['python3',repo+'/extras/sync_extras.py',repo+'/index.html'],check=True)
