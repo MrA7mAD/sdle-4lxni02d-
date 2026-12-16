@@ -104,7 +104,15 @@ for d in m.D15:
         nid[i].setdefault("rep", []); nid[i]["rep"].append(TAG + "15 Dec exam (" + qid + ")")
     if rep: q["rep"] = rep
     bank["q"].append(q)
+for d in m.D15B:
+    qid = "DEC15B-" + d["k"]; o = d["o"]; assert len(set(o)) == len(o), qid
+    idx = list(range(len(o))); rng.shuffle(idx)
+    q = {"i": qid, "s": d["s"], "q": d["q"], "o": [o[i] for i in idx], "a": [idx.index(0)], "k": "mcq", "e": d["e"],
+         "c": d.get("c", "Answer given in the recall"), "by": "15 Dec exam", "n": "From a second 15 December 2026 exam recall (item " + d["k"] + ")."}
+    bank["q"].append(q)
 did = {q["i"]: q for q in bank["q"]}
+for k, v in m.REP15B.items():
+    did[k].setdefault("rep", []); did[k]["rep"].append("15 Dec exam (" + v + ")")
 for k, v in m.REP15.items():
     did[k].setdefault("rep", []); did[k]["rep"].append("15 Dec exam (" + v + ")")
 for k, v in m.REP14.items():
