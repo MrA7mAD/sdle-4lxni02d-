@@ -156,6 +156,8 @@ for d in m.D17:
     bank["q"].append(q)
 for d in m.D17B:
     qid = "DEC17B-" + d["k"]; o = d["o"]; assert len(set(o)) == len(o), qid
+    if d.get("card"):
+        bank["q"].append({"i": qid, "s": d["s"], "q": d["q"], "o": o, "a": [0], "k": "card", "c": d.get("c", ""), "by": "17 Dec exam", "n": "From a second 17 December 2026 exam recall (item " + d["k"] + ")."}); continue
     idx = list(range(len(o))); rng.shuffle(idx)
     q = {"i": qid, "s": d["s"], "q": d["q"], "o": [o[i] for i in idx], "a": [idx.index(0)], "k": "mcq", "e": d["e"],
          "c": d.get("c", "Answer given in the recall"), "by": "17 Dec exam", "n": "From a second 17 December 2026 exam recall (item " + d["k"] + ")."}
